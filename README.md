@@ -80,3 +80,7 @@ Use PocketShark only on your own phone and networks or captures you are authoris
 ## Before a Google Play submission
 
 Replace the contact placeholder in `PRIVACY_POLICY.md`, publish that policy at a public URL, complete Google's Data Safety and VpnService declarations, record the required short VpnService demonstration, create a release signing key and upload a signed Android App Bundle rather than the debug APK.
+
+## Licence
+
+Original code and documentation are [source-available under the PocketShark-Android Non-Commercial Licence 1.0](LICENSE). Free personal and educational use, modification and sharing are permitted for non-commercial purposes with attribution. Commercial use, including resale and internal business use, requires prior written permission. Third-party terms and earlier grants remain in force. [Previous licence](https://github.com/Black7i77/PocketShark-Android/blob/9f593ba765ed60f9399da280f3a9c659515b117b/LICENSE).
