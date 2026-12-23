@@ -42,14 +42,26 @@ public final class PcapIo {
         int linkType = (int) read32(in, little);
 
         ImportResult result = new ImportResult();
+        // Count every record, including unsupported frames, before allocation.
+        long remaining = 64L * 1024 * 1024 - 24; // global header
+        int records = 0;
         result.linkType = linkType;
         while (true) {
+            in.mark(1);
+            if (in.read() == -1) break;
+            in.reset();
+            if (++records > 50_000 || remaining < 16) {
+                throw new IOException("PCAP exceeds 50,000 records or 64 MiB. Split the capture first.");
+            }
+            remaining -= 16;
             try {
                 long seconds = read32(in, little);
                 long fraction = read32(in, little);
                 long captured = read32(in, little);
                 read32(in, little);
                 if (captured < 0 || captured > 10_000_000L) throw new IOException("Invalid PCAP frame length");
+                if (captured > remaining) throw new IOException("PCAP exceeds 64 MiB. Split the capture first.");
+                remaining -= captured;
                 byte[] bytes = new byte[(int) captured];
                 in.readFully(bytes);
                 byte[] ip = toRawIp(bytes, linkType);
@@ -60,7 +72,7 @@ public final class PcapIo {
                 result.frames.add(ip);
                 result.timestampsMicros.add(seconds * 1_000_000L + (nanos ? fraction / 1000L : fraction));
             } catch (EOFException end) {
-                break;
+                throw new IOException("Truncated PCAP record " + records, end);
             }
         }
         return result;
